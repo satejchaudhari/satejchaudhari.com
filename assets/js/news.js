@@ -28,11 +28,19 @@
 
   var MAX_AGE_MS = 72 * 3600 * 1000;
 
+  function byNewest(a, b) { return Date.parse(b.published) - Date.parse(a.published); }
+
+  // Items with a parseable date, newest first (no age filter).
+  function sortedValid(items) {
+    return (items || [])
+      .filter(function (n) { return !isNaN(Date.parse(n.published)); })
+      .sort(byNewest);
+  }
+
+  // The subset published within the last 72h (viewer clock), newest first.
   function freshSorted(items) {
     var now = Date.now();
-    return (items || [])
-      .filter(function (n) { var t = Date.parse(n.published); return !isNaN(t) && (now - t) <= MAX_AGE_MS; })
-      .sort(function (a, b) { return Date.parse(b.published) - Date.parse(a.published); });
+    return sortedValid(items).filter(function (n) { return (now - Date.parse(n.published)) <= MAX_AGE_MS; });
   }
 
   function card(n) {
@@ -47,7 +55,15 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    var items = freshSorted(typeof NEWS !== "undefined" ? NEWS : []);
+    var data = typeof NEWS !== "undefined" ? NEWS : [];
+    var fresh = freshSorted(data);
+    // Graceful fallback: if nothing falls within 72h (e.g. the auto-refresh has
+    // been delayed or the viewer's clock is off), still show the most recent
+    // stories we have rather than a blank section. An empty feed reads as
+    // "broken"; aged items with honest "Nd ago" labels do not.
+    var all = sortedValid(data);
+    var stale = fresh.length === 0 && all.length > 0;
+    var items = fresh.length ? fresh : all;
 
     // Homepage preview (top 4, no filters)
     var preview = document.getElementById("news-preview");
@@ -64,7 +80,8 @@
     var meta = document.getElementById("news-meta");
     if (meta) {
       var upd = (typeof NEWS_UPDATED !== "undefined" && NEWS_UPDATED) ? " · updated " + relTime(NEWS_UPDATED) : "";
-      meta.textContent = items.length ? (items.length + " stories from the last 72 hours" + upd) : "";
+      var scope = stale ? " recent stories" : " stories from the last 72 hours";
+      meta.textContent = items.length ? (items.length + scope + upd) : "";
     }
 
     if (!items.length) {
