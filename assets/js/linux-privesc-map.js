@@ -306,7 +306,7 @@ window.PRIVMAP_DATA = {
           outcomes: [{ label: "cracked password", color: "#f59e0b" }, { label: "no read access", color: "#64748b" }],
           branches: [
             { label: "$6$ — sha512crypt (older default)", note: "A $6$ prefix is sha512crypt: hashcat mode 1800, or john --format=sha512crypt. Fast enough to run large wordlists against.", cmds: ["hashcat -m 1800 hashes rockyou.txt"], outcomes: [{ label: "cracked", color: "#f59e0b" }] },
-            { label: "$y$ — yescrypt (modern default)", note: "Debian 11+/Ubuntu 22.04+ default to yescrypt ($y$). hashcat has no reliable yescrypt mode — use John the Ripper, which auto-detects it. yescrypt is deliberately slow, so lean on targeted wordlists and rules.", cmds: ["john --wordlist=rockyou.txt --rules hashes"], outcomes: [{ label: "cracked", color: "#f59e0b" }] }
+            { label: "$y$ — yescrypt (modern default)", note: "Debian 11+/Ubuntu 22.04+ default to yescrypt ($y$). hashcat only cracks it via the generic plugin mode 73000 (v7.1.2+), so John the Ripper is usually the better choice — provided its libxcrypt supports yescrypt. yescrypt is deliberately slow, so lean on targeted wordlists and rules.", cmds: ["john --wordlist=rockyou.txt --rules hashes"], outcomes: [{ label: "cracked", color: "#f59e0b" }] }
           ],
           moveTo: [{ section: "sudo", note: "su to the cracked account, re-check sudo -l" }, { section: "root", note: "the cracked account may be root" }] },
         { id: "keyring", title: "Keyrings, wallets & browser creds",

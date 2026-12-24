@@ -226,6 +226,29 @@ icacls C:\Windows\Tasks</code></pre>
         <pre><code>C:\Windows\Microsoft.NET\Framework64\v4.0.30319\InstallUtil.exe ^
   /logfile= /LogToConsole=false /U C:\Windows\Temp\runme.exe</code></pre>
 
+        <h3>Ngentask</h3>
+        <p>
+          The signed .NET Framework NGen task host. Its <strong>undocumented
+          <code>/NGen:</code></strong> argument overrides the default
+          <code>ngen.exe</code> path and launches the executable you supply as a
+          child process — a Microsoft-signed, Microsoft-pathed binary running your
+          payload, so a publisher rule or the default <code>%WINDIR%</code> rules
+          wave it through. It runs as the current user (no admin), and was disclosed
+          and added to <a href="../lolbas.html">LOLBAS</a> on 2026-12-23:
+        </p>
+        <pre><code>C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ngentask.exe ^
+  /RuntimeWide /Critical /CriticalTaskTimeLimit:0 /NGen:C:\Windows\Temp\runme.exe</code></pre>
+        <p>
+          The child is spawned with <em>fixed</em> arguments
+          (<code>ExecuteQueuedItems 2 /LegacyServiceBehavior</code>), so your payload
+          has to tolerate them, and the <code>/NGen:</code> path must contain no
+          spaces. <strong>Detection:</strong> <code>ngentask.exe</code> normally only
+          runs as its scheduled task and only ever spawns <code>ngen.exe</code> from
+          the same framework folder — alert on any child image outside that
+          directory, or a command line containing <code>/NGen:</code> or
+          <code>/CriticalTaskTimeLimit:</code>.
+        </p>
+
         <h3>Mshta</h3>
         <p>
           The HTML Application host. It runs the VBScript/JScript embedded in an
